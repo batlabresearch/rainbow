@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rainbow Helper</title>
+<meta name="description" content="A touch game about the rainbow for children of about three. Seven raindrop friends have lost their colors. The child flies to them, mixes paint, builds a rainbow in order of size, repeats little tunes on colored bars, remembers which color of a train comes out of a tunnel next, finds patterns, counts colors and hidden blocks in piles of cubes, and pops bubbles of one color. Then the child looks for a color at home, moves the rain and the sun, and touches the rainbow. Color names are spoken in English, Korean and Chinese; everything else is in English.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script>
+// a phone on its side is too low for the games: show it the tablet layout, made smaller
+(() => { const v = document.querySelector('meta[name=viewport]'), was = v.content, o = screen.orientation, side = matchMedia('(orientation:landscape)');
+  const fit = () => { const w = Math.max(screen.width, screen.height), h = Math.min(screen.width, screen.height), flat = h < 520 && (o ? o.type.startsWith('landscape') : side.matches), c = flat ? `width=${Math.round(w * 600 / h)},user-scalable=no` : was; if (v.content !== c) v.content = c; };
+  fit(); o?.addEventListener ? o.addEventListener('change', fit) : side.addEventListener('change', fit); })();
+</script>
+<meta name="theme-color" content="#5fa8e6">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rainbow Helper">
+<meta property="og:title" content="Rainbow Helper">
+<meta property="og:description" content="태블릿에서 손으로 만지며 노는 무지개 놀이. 숨은 블록을 찾고, 터널 기차의 색을 기억하고, 무지개를 띄워요.">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://batlabresearch.github.io/rainbow/share-1.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="비 갠 들판에 뜬 무지개와 일곱 가지 색 빗방울 친구들">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="layer"></div>
+<div id="say" aria-live="polite"><p></p><div class="names" hidden><b class="en" lang="en"></b><b class="ko" lang="ko"></b><b class="zh" lang="zh-CN"></b></div></div>
+<button id="home" class="round" aria-label="Home"></button>
+<button id="me" hidden aria-label="Who is playing"></button>
+<div id="veil" class="on"></div>
+<div id="start"><h1 aria-label="Rainbow Helper"></h1><button id="play" aria-label="Start"></button><div class="load"><i></i></div><p></p><div id="players"></div></div>
+<button id="gear" aria-label="부모 화면. 1.5초 동안 누르세요"></button>
+<div id="hint" lang="ko" role="status">설정은 1.5초 동안 꾹 누르세요</div>
+<dialog id="parent" lang="ko"></dialog>
+<script type="module" src="js/main.js"></script>
+<script type="module" src="js/offline.js"></script>
+</body>
+</html>

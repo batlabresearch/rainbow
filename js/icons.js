@@ -1,0 +1,23 @@
+// Flat, chunky icons drawn for this app.
+const C = ['#e8322b', '#ff8a14', '#ffd21a', '#2fae4a', '#1e8cf0', '#2b2f94', '#9a3fd1'], K = '#27306b';
+const arc = (r, c, w, y = 78) => `<path d="M${50 - r} ${y}A${r} ${r} 0 0 1 ${50 + r} ${y}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const drop = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M2-26C10-12 20-2 20 10A20 20 0 0 1-20 10C-20-2-8-12 2-26Z" fill="${c}"/><circle cx="-7" cy="8" r="3" fill="#18202e"/><circle cx="7" cy="8" r="3" fill="#18202e"/><path d="M-5 15Q0 20 5 15" fill="none" stroke="#18202e" stroke-width="2.600" stroke-linecap="round"/></g>`;
+const I = {
+  home: `<path d="M50 14 90 48H80V82Q80 88 74 88H26Q20 88 20 82V48H10Z" fill="#ff8a14"/><rect x="40" y="56" width="20" height="32" rx="4" fill="#fff"/>`,
+  back: `<path d="M58 20 28 50 58 80" fill="none" stroke="${K}" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`,
+  play: `<path d="M34 20Q34 12 42 16L82 44Q89 50 82 56L42 84Q34 88 34 80Z" fill="${K}"/>`,
+  check: `<path d="M18 54 41 76 83 27" fill="none" stroke="${K}" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`,
+  plus: `<path d="M50 18V82M18 50H82" stroke="#fff" stroke-width="16" stroke-linecap="round"/>`,
+  gear: `<g fill="${K}"><circle cx="50" cy="50" r="27"/>` + [0, 45, 90, 135].map(a => `<rect x="42" y="10" width="16" height="80" rx="6" transform="rotate(${a} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="12" fill="#fff"/>',
+  moon: '<path d="M64 12A40 40 0 1 0 88 66 32 32 0 0 1 64 12Z" fill="#ffc933"/><circle cx="76" cy="26" r="5" fill="#7f97e0"/><circle cx="88" cy="42" r="3.500" fill="#7f97e0"/>',
+  sun: '<g stroke="#ff9d1f" stroke-width="9" stroke-linecap="round">' + [0, 45, 90, 135].map(a => `<path d="M50 8V92" transform="rotate(${a} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="27" fill="#ffc933"/>',
+  mix: '<ellipse cx="50" cy="66" rx="43" ry="23" fill="#8fd0ef"/><path d="M14 66A36 17 0 0 1 50 49 18 8.500 0 0 1 50 66 18 8.500 0 0 0 50 83 36 17 0 0 1 14 66Z" fill="#e8322b"/><path d="M86 66A36 17 0 0 1 50 83 18 8.500 0 0 1 50 66 18 8.500 0 0 0 50 49 36 17 0 0 1 86 66Z" fill="#ffd21a"/><path d="M28 8C34 18 40 23 40 31A12 12 0 0 1 16 31C16 23 22 18 28 8Z" fill="#e8322b"/><path d="M72 8C78 18 84 23 84 31A12 12 0 0 1 60 31C60 23 66 18 72 8Z" fill="#ffd21a"/>',
+  stack: arc(40, C[0], 11, 82) + arc(28, C[2], 11, 82) + arc(16, C[3], 11, 82) + `<g transform="translate(50 82)">` + '</g><rect x="43" y="74" width="14" height="9" rx="4" fill="#1e8cf0"/>',
+  song: [0, 2, 4, 6].map((c, i) => `<rect x="${9 + i * 21}" y="${40 + i * 5}" width="17" height="${50 - i * 10}" rx="7" fill="${C[c]}"/>`).join('') + `<ellipse cx="27" cy="24" rx="8" ry="6" fill="${K}"/><path d="M34 24V5Q44 6 46 15" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/><ellipse cx="66" cy="27" rx="8" ry="6" fill="${K}"/><path d="M73 27V8Q83 9 85 18" fill="none" stroke="${K}" stroke-width="5" stroke-linecap="round"/>`,
+  train: `<path d="M2 78V54Q4 20 34 18 62 18 64 50V78Z" fill="#5cb552"/><path d="M34 78V52A15 15 0 0 1 64 52V78Z" fill="#cfd6e2"/><path d="M39 78V53A10.500 10.500 0 0 1 64 53V78Z" fill="#1c2340"/><rect x="50" y="52" width="20" height="20" rx="4" fill="#ffd21a"/><rect x="74" y="52" width="22" height="20" rx="4" fill="#e8322b"/><path d="M66 67H78" stroke="${K}" stroke-width="5"/><g fill="${K}"><circle cx="56" cy="76" r="6"/><circle cx="66" cy="76" r="6"/><circle cx="80" cy="76" r="6"/><circle cx="91" cy="76" r="6"/></g><path d="M2 84H98" stroke="#8f9bb0" stroke-width="5" stroke-linecap="round"/>`,
+  pop: [[36, 58, 28, 0], [72, 34, 20, 4], [70, 76, 14, 3]].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C[c]}" fill-opacity=".32" stroke="${C[c]}" stroke-width="5"/><path d="M${x - r * .55} ${y - r * .1}A${r * .6} ${r * .6} 0 0 1 ${x - r * .05} ${y - r * .58}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`).join(''),
+  blocks: [[27, 64, 0], [50, 76, 2], [73, 64, 4], [50, 50, 3], [50, 24, 6]].map(([x, y, i]) => `<g transform="translate(${x} ${y})"><path d="M0-13 23-1 0 11-23-1Z" fill="${C[i]}"/><path d="M0-13 23-1 0 11-23-1Z" fill="#fff" fill-opacity=".34"/><path d="M-23-1 0 11V37L-23 25Z" fill="${C[i]}"/><path d="M23-1 0 11V37L23 25Z" fill="${C[i]}"/><path d="M23-1 0 11V37L23 25Z" fill="#000" fill-opacity=".2"/></g>`).map((g, i, l) => l[[0, 2, 1, 3, 4][i]]).join('').replace(/^/, '<g transform="translate(9 6) scale(.82)">') + '</g>',
+  drop: drop(50, 48, 1.7, '#8fc6ee'),
+  cloud: '<path d="M26 74A18 18 0 0 1 26 38 24 24 0 0 1 72 34 20 20 0 0 1 76 74Z" fill="#fff"/>',
+};
+export const icon = n => `<svg viewBox="0 0 100 100" aria-hidden="true">${I[n]}</svg>`;

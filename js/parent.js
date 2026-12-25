@@ -1,0 +1,51 @@
+// Parent screen (Korean, never read aloud). Opens by holding the gear.
+import { S, save, day, timeUp, players, me, peek, use, remove, MOST } from './store.js';
+import { PIC } from './things.js';
+import { esc } from './players.js';
+import { sample } from './voice.js';
+import { unlock } from './sfx.js';
+const dlg = document.getElementById('parent');
+const seg = (id, list, val) => `<div class="seg" id="${id}" role="group">${list.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
+const FINE = { stack: ['무지개 쌓기: 조각 수', [4, 5, 7]], song: ['빗방울 실로폰: 이어 치는 음', [2, 3, 4]], train: ['터널 기차: 칸 수', [3, 4, 5]], pop: ['방울 톡톡: 한 번에 나오는 색', [2, 3, 4]], blocks: ['색 블록', [[1, '쉬움'], [2, '보통'], [3, '어려움']]] };
+/** on: change() after closing, form(player or null) to make or change an ID, list() to choose who plays. */
+export function openParent(on) {
+  let next = null;
+  const draw = () => {
+    const d = day();
+    dlg.innerHTML = `<div class="sheet"><header><h2>부모 화면</h2><button type="button" id="p-close">닫기</button></header>
+    <section><h3>아이디</h3><div class="ids">${players.map((p, i) => `<div class="id ${p === me ? 'on' : ''}"><img src="${PIC[p.pic] ?? ''}" alt=""><b>${esc(p.name)}</b><small>무지개를 띄운 날 ${peek(p).visits}일</small><span>${p === me ? '<em>사용 중</em>' : `<button type="button" data-id="${i}" data-do="use">바꾸기</button>`}<button type="button" data-id="${i}" data-do="edit">고치기</button><button type="button" data-id="${i}" data-do="cut">지우기</button></span></div>`).join('')}</div>
+    ${players.length < MOST ? '<button type="button" id="p-new">새 아이디 만들기</button>' : ''}<p>난이도와 사용 시간이 아이디마다 따로 저장됩니다. 이 기기에만 저장되고 다른 기기로 옮겨지지 않습니다. <strong>아래 설정은 사용 중인 아이디에만 적용됩니다.</strong></p></section>
+    <section><h3>하루 사용 시간</h3>${seg('p-limit', [[10, '10분'], [15, '15분'], [20, '20분'], [30, '30분'], [0, '제한 없음']], S.limit)}<p>오늘 ${Math.round(d.used / 60)}분 썼습니다. 시간이 되어도 하던 놀이와 무지개 띄우기까지는 마친 뒤 빗방울들이 잠듭니다.</p>
+    <div class="row"><span>오늘의 무지개를 띄운 뒤</span>${seg('p-after', [['sleep', '잠자기'], ['play', '더 놀기']], S.after)}</div><p>잠자기로 두면 무지개가 사라지는 것이 그날 놀이의 끝이 됩니다.</p></section>
+    <section><h3>난이도</h3>${Object.entries(FINE).map(([k, [name, list]]) => `<div class="row"><span>${name}</span>${seg('l-' + k, list.map(n => Array.isArray(n) ? n : [n, n]), S.level[k])}</div>`).join('')}<p>물감 연못은 난이도가 하나입니다. 처음 값은 만 3세에 맞췄습니다. 색 블록은 쉬움에서 블록을 하나씩 쌓는 모습을 모두 보여 주고, 어려움에서는 다 쌓인 더미만 보여 줍니다.</p></section>
+    <section><h3>음성</h3>${[['en', '영어'], ['ko', '한국어'], ['zh', '중국어']].map(([l, t]) => `<div class="row"><span>${t}</span><button type="button" data-l="${l}">들어 보기</button></div>`).join('')}
+    <div class="row"><span>효과음</span>${seg('p-sound', [[true, '켜기'], [false, '끄기']], S.sound)}</div></section>
+    <section><h3>오늘 다시 하기</h3><div class="row"><span>잠든 빗방울을 깨워 이어서 놀기</span><button type="button" id="p-wake">${d.asleep ? '깨우기' : '깨어 있습니다'}</button></div><div class="row"><span>오늘의 무지개를 처음부터 다시 찾기</span><button type="button" id="p-reset">다시 하기</button></div></section>
+    <footer>무지개는 해를 등지고 비 오는 쪽을 볼 때 보입니다. 그래서 놀이에서도 해는 머리 위로 넘어가고 비구름은 앞쪽 하늘로 갑니다. 무지개의 일곱 색은 끊어진 띠가 아니라 이어진 빛을 나눠 부르는 이름이고, 남색을 따로 세지 않는 나라도 있습니다. 물감 섞기는 어린이 물감을 기준으로 했습니다. 그림과 3D, 효과음은 이 앱을 위해 직접 만들었습니다. 글꼴: Quicksand, Jua, LXGW WenKai TC, Noto Sans KR (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어, 비상업용)로 만든 합성 음성.</footer></div>`;
+  };
+  draw(); dlg.showModal();
+  dlg.onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const g = b.parentElement.id, v = b.dataset.v, y = dlg.scrollTop, again = () => { save(); draw(); dlg.scrollTop = y; };
+    if (b.id === 'p-close') return dlg.close();
+    if (b.id === 'p-new') { next = () => on.form(null); return dlg.close(); }
+    if (b.dataset.do) {
+      const p = players[+b.dataset.id];
+      if (b.dataset.do === 'edit') { next = () => on.form(p); return dlg.close(); }
+      if (b.dataset.do === 'use') use(p);
+      else { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '모두 지워집니다. 한 번 더'; return; } remove(p); if (!me) { next = on.list; return dlg.close(); } }
+      return again();
+    }
+    if (b.dataset.l) { unlock(); return sample(b.dataset.l); }
+    if (b.id === 'p-reset') { S.day = null; day(); save(); b.textContent = '처음으로 돌렸습니다'; return; }
+    if (b.id === 'p-wake') { const d = day(); if (!d.asleep) return; d.asleep = false; if (timeUp()) d.used = Math.max(0, S.limit * 60 - 300); return again(); }      // five more minutes
+    if (g === 'p-limit') { S.limit = +v; if (!timeUp() && day().step < 6) day().asleep = false; } else if (g === 'p-after') S.after = v; else if (g === 'p-sound') S.sound = v === 'true'; else if (g.startsWith('l-')) S.level[g.slice(2)] = +v; else return;
+    again();
+  };
+  dlg.onclose = () => { dlg.innerHTML = ''; (next ?? on.change)(); };
+}
+/** A button that only answers to a 1.5 second hold. short(): it was let go too early. */
+export function holdButton(b, fn, short) {
+  let t = 0; const stop = () => { const early = !!t; clearTimeout(t); t = 0; b.classList.remove('held'); return early; };
+  b.onpointerdown = () => { stop(); b.classList.add('held'); t = setTimeout(() => { stop(); fn(); }, 1500); }; b.onpointerup = b.onpointerleave = b.onpointercancel = () => { if (stop()) short?.(); };
+  b.onkeydown = e => { if (e.key === 'Enter') fn(); };
+}
