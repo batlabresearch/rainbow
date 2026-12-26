@@ -74,7 +74,7 @@ define('mix', ({ stage = S.stage.mix, rounds = 3 }, { root, finish }) => {
   async function find(id) {
     want(`<img src="${PIC[id]}" alt="">`); const have = stage === 2 ? pick(RECIPE[id]) : null; ask = stage === 2 ? TX.mix.one : TX.mix.two;
     for (let k = 0; ; k++) {
-      empty(); need = 2; if (have) { inside.push(have); side(have); un.ra.value = 0; sfx.pour(); await tween(900, q => { un.ra.value = q; }, ease.out); } await offer(shuffle(['red', 'yellow', 'blue'])); if (k > 1) paints.forEach(q => { q.userData.wink = RECIPE[id].includes(q.userData.c) && !inside.includes(q.userData.c); }); if (!on && !k) { say(TX.mix.want(id)); await wait(window.__fast ? 100 : 3600); await intro(); helps(); } else await say(TX.mix.want(id));
+      empty(); need = 2; if (have) { inside.push(have); side(have); un.ra.value = 0; sfx.pour(); await tween(900, q => { un.ra.value = q; }, ease.out); } await offer(shuffle(['red', 'yellow', 'blue'])); if (k > 1) paints.forEach(q => { q.userData.wink = RECIPE[id].includes(q.userData.c) && !inside.includes(q.userData.c); }); if (!on && !k) { const said = say(TX.mix.want(id)); await wait(window.__fast ? 100 : 3600); await said; await intro(); helps(); } else await say(TX.mix.want(id));
       await work(ask); const c = made(...inside); if (c === id) break;
       wrong++; un.water.value.set(BY[c].hex); sfx.soft(); await say(`${TX.is(c)} ${TX.mix.no}`); await tween(700, q => { un.water.value.set(BY[c].hex).lerp(new THREE.Color('#a8def5'), q); un.mixd.value = 1 - q; un.ra.value = un.rb.value = 1 - q; });
     }

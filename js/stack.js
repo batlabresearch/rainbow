@@ -43,7 +43,7 @@ define('stack', ({ stage = S.stage.stack, n = stage > 1 ? 7 : S.level.stack, pla
     for (const kind of plan) {
       if (kind === 'swap') { await swap(); continue; } if (kind === 'two') { await two(); continue; }
       veil.position.set(-30, 2.6, 3.6); sfx.whoosh(); await tween(1100, k => { veil.position.x = -30 + 30 * k; }, ease.out); const list = parts.filter(m => m !== was), m = was = pick(list), i = m.userData.i; m.visible = false; m.userData.ghost.visible = true; await wait(350); sfx.whoosh(); await tween(1100, k => { veil.position.x = 30 * k * k; }, ease.line);
-      say(TX.stack.gone); await wait(1700); const other = shuffle(set.filter(c => c !== m.userData.c)).slice(0, 2); let miss = 0;
+      await say(TX.stack.gone); await wait(250); const other = shuffle(set.filter(c => c !== m.userData.c)).slice(0, 2); let miss = 0;
       await new Promise(res => { ask = askColor(shuffle([m.userData.c, ...other]), async (c, b) => { if (c !== m.userData.c) { ask.nope(b); miss++; wrong++; if (miss > 1) ask.find(m.userData.c).classList.add('hint'); return say(`${TX.name(c)} ${TX.stack.no}`); } ask.lock(); b.classList.add('yes'); sfx.ding(); m.visible = true; m.position.set(0, 9, 0); ask.close(); tween(700, k => { m.position.y = 9 + (Y - 9) * k; }, ease.back).then(() => { m.userData.ghost.visible = false; sfx.snap(); sfx.note(BY[c].i); }); await say(`${TX.yes} ${TX.is(c)}`); res(); }); say(TX.stack.which); });
     }
     veil.visible = false; sfx.yay(); burst(W / 2, H * .4, 34); await say(TX.hooray); note('stack', wrong); finish();
@@ -51,7 +51,7 @@ define('stack', ({ stage = S.stage.stack, n = stage > 1 ? 7 : S.level.stack, pla
     async function pass(fn) { veil.visible = true; veil.position.set(-30, 2.6, 3.6); sfx.whoosh(); await tween(1100, k => { veil.position.x = -30 + 30 * k; }, ease.out); fn(); await wait(350); sfx.whoosh(); await tween(1100, k => { veil.position.x = 30 * k * k; }, ease.line); }
     /** Two colors are missing at the same time. */
     async function two() {
-      const [a, b] = shuffle(parts), left = new Set([a, b]); was = a; await pass(() => { for (const m of left) { m.visible = false; m.userData.ghost.visible = true; } }); say(TX.stack.two); await wait(2100); let miss = 0;
+      const [a, b] = shuffle(parts), left = new Set([a, b]); was = a; await pass(() => { for (const m of left) { m.visible = false; m.userData.ghost.visible = true; } }); await say(TX.stack.two); await wait(250); let miss = 0;
       await new Promise(res => { ask = askColor(shuffle([a, b, ...shuffle(parts.filter(m => m !== a && m !== b)).slice(0, 2)]).map(m => m.userData.c), async (c, btn) => {
         const m = [...left].find(q => q.userData.c === c); if (!m) { ask.nope(btn); miss++; wrong++; if (miss > 1) left.forEach(q => ask.find(q.userData.c).classList.add('hint')); return say(`${TX.name(c)} ${TX.stack.no}`); }
         left.delete(m); btn.classList.remove('hint'); btn.classList.add('yes'); btn.disabled = true; sfx.ding(); m.visible = true; m.position.set(0, 9, 0); const last = !left.size; if (last) { ask.lock(); ask.close(); } tween(700, k => { m.position.y = 9 + (Y - 9) * k; }, ease.back).then(() => { m.userData.ghost.visible = false; sfx.snap(); sfx.note(BY[c].i); });

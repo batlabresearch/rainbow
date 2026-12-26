@@ -72,6 +72,8 @@ export const sfx = {
   lift: () => play('lift', .6), snap: () => play('snap', .9), put: () => play('putdown', .8), wobble: () => play('wobbling', .7),
   whistle: () => play('whistle', .8), chug: (v = .8, rate = 1) => play('chug', v, rate), seat: () => play('thud', .6),
   pop: (rate = 1) => play(any('pop', 3), .9, rate), bigpop: () => { play('pop1', 1, .55); play('splash', .5, 1.3); },
+  // fireworks: a rocket climbs; a soft thump far away, and the sparks crackle
+  rocket: (v = .6) => play('rocket', v), boom: (v = 1) => play(any('boom', 3), v),
   /** Wooden cubes: one is put on another, or the board turns. In the tunnel the train sounds far away. */
   block: (v = .8, rate = 1) => play(any('clack', 3), v, rate), turn: () => play('turnround', .9), tunnel: (v = .8) => rubbing('tunnel', v, 1),
   // beads on a wire: one slides, one knocks on the next
