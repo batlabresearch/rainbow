@@ -52,6 +52,7 @@ body[data-scene=home]:has(#start[hidden]) #me{display:flex}
 .dock button{width:var(--u);height:var(--u);border-radius:calc(var(--u)*.32);padding:calc(var(--u)*.11);min-width:0;flex:0 1 auto}
 .call{position:fixed;left:24px;top:22px;width:calc(var(--u)*1.75);aspect-ratio:1;border-radius:50%;background:#dcebfb;border:6px solid var(--white)!important;box-shadow:0 7px 0 var(--edge);padding:6px;animation:ring 2.4s infinite;transition:translate .35s}.call img{object-fit:contain}.call.off{translate:-160% 0}
 .call i{position:absolute;right:-10px;bottom:-8px;width:44%;height:44%;border-radius:50%;background:var(--sun);box-shadow:0 5px 0 var(--sundeep);padding:9%}
+.knob{position:fixed;left:0;top:0;width:0;height:0;transition:opacity .25s}.knob svg{position:absolute;--k:clamp(54px,9.4vmin,80px);width:var(--k);height:var(--k);left:calc(var(--k)/-2);top:calc(var(--k)/-2);padding:calc(var(--k)*.13);border-radius:50%;background:var(--white);box-shadow:0 0 0 calc(var(--k)*.07) rgba(39,48,107,.16);transition:scale .15s}.knob.held svg{scale:1.14;background:#fff6d6}.knob.call-me svg{animation:beat 1.4s infinite ease-in-out}.knob.off{opacity:0}
 @keyframes ring{0%,40%,100%{transform:none}4%,12%,20%,28%{transform:rotate(-7deg) scale(1.05)}8%,16%,24%,32%{transform:rotate(7deg) scale(1.05)}}
 @keyframes beat{50%{transform:scale(1.07)}}
 

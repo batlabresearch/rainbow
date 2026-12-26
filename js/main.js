@@ -49,7 +49,7 @@ function tick() {
   if (d.date !== shown && (calm || where === 'bedtime')) return home();          // the app stayed open overnight: good morning
   if (where === 'bedtime') return;
   d.used += 5; save(); if (!S.limit || !calm || d.step > 0 && d.step < 6) return; const left = S.limit * 60 - d.used;
-  if (left <= 0) { if (here >= 10) sleep(false); }
+  if (left <= 0) { if (here >= 10 && (!flag.play || left <= -60)) sleep(false); }          // a rainbow in the making may take one minute more
   else if (left <= 180 && d.warned !== S.limit) say(TX.bed.soon).then(ok => { if (ok) { d.warned = S.limit; save(); } });     // if something else was said over it, it comes again
 }
 setInterval(tick, 5000);

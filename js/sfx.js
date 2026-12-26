@@ -74,8 +74,9 @@ export const sfx = {
   pop: (rate = 1) => play(any('pop', 3), .9, rate), bigpop: () => { play('pop1', 1, .55); play('splash', .5, 1.3); },
   /** Wooden cubes: one is put on another, or the board turns. In the tunnel the train sounds far away. */
   block: (v = .8, rate = 1) => play(any('clack', 3), v, rate), turn: () => play('turnround', .9), tunnel: (v = .8) => rubbing('tunnel', v, 1),
-  // the plane, the cloud and the sun
+  // the plane, the cloud and the sun, the glass prism
   engine: (v = .4, rate = 1) => rubbing('plane', v, rate), squish: () => play('squish', .7), shimmer: () => play('shimmer', .8),
+  crystal: (v = .8) => play('crystal', v), glass: (x, y, big) => { const v = speed(x, y); rubbing('glass', .15 + .7 * v, .84 + .34 * big); },
   sleep: () => { // Twinkle, Twinkle, Little Star, like a music box
     const n = [0, 0, 4, 4, 5, 5, 4, -1, 3, 3, 2, 2, 1, 1, 0, -1, 4, 4, 3, 3, 2, 2, 1, -1, 4, 4, 3, 3, 2, 2, 1, -1, 0, 0, 4, 4, 5, 5, 4, -1, 3, 3, 2, 2, 1, 1, 0];
     n.forEach((k, i) => { if (k >= 0) tine(C[k], i * .46, .16); });

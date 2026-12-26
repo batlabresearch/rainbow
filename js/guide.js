@@ -22,10 +22,10 @@ export async function guide(steps) {
   s.querySelector('.skip').onclick = () => { skip = true; sfx.yay(); quiet(); };
   const points = steps.flatMap(st => { try { return (st.at?.() ?? []).filter(Boolean); } catch { return []; } });
   for (const st of steps) {
-    if (skip) break; clearSkip(s.querySelector('.skip'), points); const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
+    if (skip) break; flag.step = st; clearSkip(s.querySelector('.skip'), points); const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
     hand.classList.toggle('on', !!a); carry.innerHTML = st.carry ?? ''; await say(st.say); if (!skip) await wait(a ? 550 : 150); a?.cancel();
   }
-  s.remove(); flag.guide = false;
+  s.remove(); flag.guide = false; flag.step = null;
 }
 /** Sentences as steps; at = {number of the sentence: what the hand shows}. */
 export const steps = (list, at = {}) => list.map((s, i) => ({ say: s, ...at[i] }));

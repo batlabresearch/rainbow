@@ -31,7 +31,7 @@ export const wait = ms => tween(ms, () => { });
 /* ---------- scenes ---------- */
 const makers = {}; export const define = (name, fn) => { makers[name] = fn; };
 let cur = null, nav = 0; export let where = '';
-export const flag = { guide: false };        // true while a game is being explained
+export const flag = { guide: false, step: null, play: false };        // guide: a game is being explained; step: the sentence it is at; play: the child is making a rainbow on the home screen
 /** Opens a scene. Resolves when the scene calls finish(result); never resolves if the child leaves early. */
 export function go(name, params = {}) {
   const my = ++nav; hush(); stopAll(); veil.classList.add('on');
@@ -45,7 +45,7 @@ export function go(name, params = {}) {
   }, 260));
 }
 function close() {
-  hush(); flag.guide = false;              // also silences anything said while the screen was fading
+  hush(); flag.guide = false; flag.step = null; flag.play = false;              // also silences anything said while the screen was fading
   if (!cur) return; cur.dispose?.(); tweens = []; layer.replaceChildren(); scene.remove(cur.root);
   free(cur.root); cur = null;
 }
