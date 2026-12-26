@@ -15,7 +15,7 @@ export function askColor(ids, on) { const A = box(ids, c => `<img src="${PIC[c]}
 export function askNumber(list) { return box(list, n => `<b>${n}</b><i>${'<u></u>'.repeat(n)}</i>`, n => NUM[n], 'num'); }
 /** Waits until the right answer was tapped. line: what to say again; help(n): explains after the n-th wrong answer. From the second one on the right button moves. Gives the number of wrong answers. */
 export const until = (A, right, line, help) => new Promise(res => {
-  let miss = 0; right = String(right);
+  let miss = 0; right = String(right); if (window.__fast) window.__right = right;
   A.on = async (v, b) => {
     A.lock(); const word = BY[v] ? TX.name(v) : TX.count(+v);
     if (v === right) { A.find(right).classList.remove('hint'); b.classList.add('yes'); await say(word); return res(miss); }

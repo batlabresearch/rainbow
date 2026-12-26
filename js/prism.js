@@ -10,6 +10,8 @@ import { sfx } from './sfx.js';
 const FLOOR = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), Z = -3.4, NEAR = 1.8, FAR = 4.5, RAD = Math.PI / 180, ACROSS = 14, ALONG = 56;
 const step = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, turn = x => Math.atan2(Math.sin(x), Math.cos(x));
 const last = { a: 8 * RAD, g: .55 };        // the rainbow stays the way the child has left it
+/** On wide screens the words of the home screen stand between the sun and the name of the child, so that the sun can go up to the edge. */
+function says(l) { const e = document.getElementById('say').style, me = document.getElementById('me').getBoundingClientRect(); if (!l) return void e.removeProperty('--from'); e.setProperty('--from', l + 'px'); e.setProperty('--wide', Math.max(W * .4, Math.min(900, (me.width ? me.left : W - 20) - 14 - l)) + 'px'); }
 let known = false;                          // the prism has been explained since the app was opened
 const ARROWS = '<svg viewBox="0 0 100 100"><path d="M62 14A58 58 0 0 1 62 86" fill="none" stroke="#27306b" stroke-width="11" stroke-linecap="round"/><path d="M42 24 60 11 72 30M42 76 60 89 72 70" fill="none" stroke="#27306b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="50" r="15" fill="#ffc933"/></svg>';
 
@@ -65,7 +67,9 @@ export function makePrism(root, list) {
     get held() { return held; }, get busy() { return active > 0; }, handle,
     /** Puts the sun and the prism where they are free on this screen. The camera has to look straight ahead. */
     place() {
-      const wide = W > H, s = onPlane(W * (wide ? .25 : .29), H * (wide ? .235 : W < 600 ? .245 : .21), plane), p = onPlane(W * (wide ? .44 : .52), H * (wide ? .43 : .39), plane); P.copy(p); K = Math.max(42, Math.min(88, Math.min(W, H) * .094)) / pxPer(P);
+      // As high as there is room: the sun stands right beside the calling raindrop, on upright screens also under the words, and the prism under the words. t-high.mjs measures the gaps.
+      const wide = W > H, m = Math.min(W, H), u = Math.max(60, Math.min(92, m * .105)), k = Math.max(42, Math.min(88, m * .094)), x = 24 + u * 1.75 + (wide ? 14 : 8) + k, y = wide ? 14 + k : (W < 600 ? 122 : 114) + k;
+      const s = onPlane(x, y, plane), p = onPlane(W * (wide ? .43 : W < 600 ? .56 : .58), wide ? Math.max(H * .31, 98 + k * 1.2) : y + k * (W < 600 ? 2.8 : 2.35), plane); P.copy(p); K = k / pxPer(P); says(wide ? x + k + 16 : 0);
       sun.position.copy(s); halo.position.set(s.x, s.y, Z - 1.2); inA = Math.atan2(p.y - s.y, p.x - s.x); body.position.copy(P); dirty = true;
     },
     down(x, y) {

@@ -5,13 +5,13 @@ import { talking } from './voice.js';
 const share = {}; const once = (k, f) => share[k] ??= (() => { const o = f(); o.userData.keep = true; return o; })();
 /** The body: round below, a soft tip above that leans a little. */
 const body = () => once('body', () => { const p = [], A = .82; for (let i = 0; i <= 20; i++) { const a = -Math.PI / 2 + i / 20 * (Math.PI / 2 + .72); p.push([Math.max(.0001, Math.cos(a) * .86), A + Math.sin(a) * A]); } const [r0, y0] = p.at(-1); for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; p.push([Math.max(.0001, u * u * r0 + 2 * u * t * .16 + t * t * .035 * u), u * u * y0 + 2 * u * t * 1.72 + t * t * 2.12]); } const g = lathe(p, 48).rotateY(Math.PI), q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i), k = Math.max(0, (y - 1.3) / .8); q.setX(i, q.getX(i) + .2 * k * k); } g.computeVertexNormals(); return g; });
-const mats = {}; const skin = id => mats[id] ??= (() => { const c = new THREE.Color(BY[id].hex), m = gloss({ color: c, roughness: .2, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1, emissive: c, emissiveIntensity: id === 'indigo' ? .2 : .1 }); m.userData.keep = true; return m; })();
+const mats = {}; const skin = (id, hex) => mats[hex ?? id] ??= (() => { const c = new THREE.Color(hex ?? BY[id].hex), m = gloss({ color: c, roughness: .2, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1, emissive: c, emissiveIntensity: id === 'indigo' ? .2 : .1 }); m.userData.keep = true; return m; })();
 const flat = (k, c, o) => once(k, () => new THREE.MeshStandardMaterial({ color: c, roughness: .35, ...o }));
 
 
-/** A friend. u = userData: s = what it should do now {sleep, happy, look, talk}. */
-export function makeDrop(id) {
-  const g = new THREE.Group(), b = new THREE.Group(), m = new THREE.Mesh(body(), skin(id)); m.castShadow = true; m.receiveShadow = true; b.add(m); g.add(b);
+/** A friend. hex: another shade than the color itself. u = userData: s = what it should do now {sleep, happy, look, talk}. */
+export function makeDrop(id, hex) {
+  const g = new THREE.Group(), b = new THREE.Group(), m = new THREE.Mesh(body(), skin(id, hex)); m.castShadow = true; m.receiveShadow = true; b.add(m); g.add(b);
   const dark = flat('eye', '#18202e', { roughness: .15 }), white = flat('white', '#ffffff', { emissive: '#ffffff', emissiveIntensity: .35 }), pink = flat('pink', '#ff8fa6', { transparent: true, opacity: .75 }), sph = once('ball', () => ball()), face = new THREE.Group(), eyes = [];
   for (const s of [-1, 1]) {
     const w = new THREE.Mesh(sph, white), e = new THREE.Mesh(sph, dark), h = new THREE.Mesh(sph, white), eye = new THREE.Group(); w.scale.set(.155, .185, .06); e.scale.set(.1, .13, .05); e.position.set(0, -.005, .035); h.scale.setScalar(.034); h.position.set(.035, .05, .085); eye.add(w, e, h); eye.position.set(s * .27, .97, .745); eye.rotation.set(-.12, s * .32, 0); face.add(eye); eyes.push(eye);
@@ -20,8 +20,8 @@ export function makeDrop(id) {
   }
   const smile = new THREE.Mesh(once('smile', () => bend([[-.14, .04, -.02], [-.07, -.035, .01], [0, -.06, .02], [.07, -.035, .01], [.14, .04, -.02]], .024, 14)), dark); smile.position.set(0, .72, .82); face.add(smile);
   const open = new THREE.Group(), half = once('half', () => new THREE.SphereGeometry(1, 20, 10, 0, 6.2832, 1.5, 1.6416)), hole = new THREE.Mesh(half, flat('mouth', '#7a1f33')), ton = new THREE.Mesh(sph, flat('tongue', '#ff7d92')); hole.scale.set(.16, .19, .06); hole.position.y = .05; ton.scale.set(.085, .05, .03); ton.position.set(0, -.085, .035); open.add(hole, ton); open.position.set(0, .7, .81); open.visible = false; face.add(open); b.add(face);
-  const hands = [-1, 1].map(s => { const a = new THREE.Group(), q = new THREE.Mesh(once('arm', () => pill(.1, .2)), skin(id)); q.position.y = -.14; q.castShadow = true; a.add(q); a.position.set(s * .82, .72, .1); a.rotation.z = s * .5; b.add(a); return a; });
-  const feet = [-1, 1].map(s => { const f = new THREE.Mesh(sph, skin(id)); f.scale.set(.2, .11, .27); f.position.set(s * .3, .06, .16); f.castShadow = true; g.add(f); return f; }); b.position.y = .08;
+  const hands = [-1, 1].map(s => { const a = new THREE.Group(), q = new THREE.Mesh(once('arm', () => pill(.1, .2)), skin(id, hex)); q.position.y = -.14; q.castShadow = true; a.add(q); a.position.set(s * .82, .72, .1); a.rotation.z = s * .5; b.add(a); return a; });
+  const feet = [-1, 1].map(s => { const f = new THREE.Mesh(sph, skin(id, hex)); f.scale.set(.2, .11, .27); f.position.set(s * .3, .06, .16); f.castShadow = true; g.add(f); return f; }); b.position.y = .08;
   const u = g.userData; Object.assign(u, { id, r: .95, mid: new THREE.Vector3(0, .9, 0), s: { sleep: 0, happy: 0, look: 0, up: 0, talk: false }, hop: 0, squash: 0, ph: Math.random() * 6, blink: 1 + Math.random() * 3, body: b, face, goal: null });
   let nap = 0, joy = 0, turn = 0, tilt = 0, mouth = 0;
   u.tick = (dt, t) => {

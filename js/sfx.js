@@ -74,6 +74,12 @@ export const sfx = {
   pop: (rate = 1) => play(any('pop', 3), .9, rate), bigpop: () => { play('pop1', 1, .55); play('splash', .5, 1.3); },
   /** Wooden cubes: one is put on another, or the board turns. In the tunnel the train sounds far away. */
   block: (v = .8, rate = 1) => play(any('clack', 3), v, rate), turn: () => play('turnround', .9), tunnel: (v = .8) => rubbing('tunnel', v, 1),
+  // beads on a wire: one slides, one knocks on the next
+  slide: (v = .6) => play('beadslide', v), bead: (v = .7, rate = 1) => play(any('bead', 3), v, rate),
+  // hide and seek: a leaf unfolds, a cloud comes down softly, two clouds glide past each other
+  grow: (v = .5) => play('leaf', v), puff: (v = .7) => play('puff', v), glide: (v = .8) => play('glide', v),
+  // painting: a wet brush, and a pattern pressed on like a stamp
+  brush: (v = .7) => play('brushon', v), brushing: (x, y) => { const v = Math.sqrt(speed(x, y)); rubbing('brush', .25 + .7 * v, .85 + .35 * v); }, stamp: () => play('stamp', .8),
   // the plane, the cloud and the sun, the glass prism
   engine: (v = .4, rate = 1) => rubbing('plane', v, rate), squish: () => play('squish', .7), shimmer: () => play('shimmer', .8),
   crystal: (v = .8) => play('crystal', v), glass: (x, y, big) => { const v = speed(x, y); rubbing('glass', .15 + .7 * v, .84 + .34 * big); },

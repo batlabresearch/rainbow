@@ -1,4 +1,4 @@
-// Rainbow Land: the sky, the clouds, the rain, and eight places. A place is built the first time it is shown.
+// Rainbow World: the sky, the clouds, the rain, and eight places. A place is built the first time it is shown.
 import { THREE, veil, dull, melt, ball, tube, cone, box, pill, bend, rnd, at } from './shapes.js';
 const col = h => new THREE.Color(h), smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 // top, middle and edge of the sky | light: color, strength, direction | light of the sky and the ground | two colors of the ground | haze

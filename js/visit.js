@@ -8,7 +8,7 @@ import { sfx, ambient } from './sfx.js';
 import { day, order } from './store.js';
 import { BY, TX, GAMES, PATTERNS } from './data.js';
 import { icon } from './icons.js';
-export const NAME = { mix: 'Mix the paint', stack: 'Build a rainbow', song: 'Rain music', train: 'Tunnel train', pop: 'Bubbles', blocks: 'Color blocks' };
+export const NAME = { mix: 'Mix the paint', stack: 'Build a rainbow', song: 'Rain music', train: 'Tunnel train', pop: 'Bubbles', blocks: 'Color blocks', beads: 'A necklace', hide: 'Hide and seek' };
 
 define('visit', ({ mode }, { root, finish }) => {
   const d = day(), n = { hello: 0, back: 1, choose: 2, last: 3 }[mode], list = order(d), old = list.slice(0, Math.max(0, n - 1) * 2), fresh = n ? list.slice(n * 2 - 2, n * 2) : [], g0 = 1 - old.length / 7, g1 = 1 - (old.length + fresh.length) / 7;
@@ -16,7 +16,7 @@ define('visit', ({ mode }, { root, finish }) => {
   const bow = makeRainbow({ R: 15, w: 5.4, pattern: PATTERNS[d.p][0] }); bow.position.set(0, -1.4, -14); bow.userData.all('pale', 1); old.forEach(c => bow.userData.set('pale', BY[c].i, 0)); root.add(bow);
   const cast = troupe(root), lead = cast.add(d.color, -13, 4, { s: 1.8 }), u = lead.userData; let side = 0;
   const cam = () => { const wide = W > H, k = fit(wide ? 21 : 13, wide ? 13 : 20); camera.position.set(0, 3.6 + k * .05, 3 + k); camera.lookAt(0, wide ? 4.6 : 3.2, 0); camera.updateMatrixWorld(); }; cam();
-  const picks = l => { const b = el(`<div class="picks ${l.length > 2 ? 'four' : ''}">${l.map(k => `<button data-k="${k}" aria-label="${NAME[k]}">${icon(k)}</button>`).join('')}</div>`); b.onclick = e => { const q = e.target.closest('button'); if (q) { sfx.yay(); finish(q.dataset.k); } }; };
+  const picks = l => { const b = el(`<div class="picks ${l.length > 4 ? 'four six' : l.length > 2 ? 'four' : ''}">${l.map(k => `<button data-k="${k}" aria-label="${NAME[k]}">${icon(k)}</button>`).join('')}</div>`); b.onclick = e => { const q = e.target.closest('button'); if (q) { sfx.yay(); finish(q.dataset.k); } }; };
   const X = () => W > H ? -5.4 : -1.2;
   /** One color flies up as a raindrop friend and becomes a band of the rainbow. */
   async function home(c, i) {

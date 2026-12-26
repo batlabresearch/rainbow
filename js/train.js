@@ -7,7 +7,7 @@ import { makeDrop } from './drop.js';
 import { askColor, until } from './ask.js';
 import { say } from './voice.js';
 import { sfx, ambient } from './sfx.js';
-import { S, day } from './store.js';
+import { S, day, note } from './store.js';
 import { BY, IDS, TX, THINGS, shuffle, pick } from './data.js';
 import { colors } from './puzzle.js';
 import { guide, helpButton, mid } from './guide.js';
@@ -31,10 +31,12 @@ function makeHill(hl) {
   g.userData.fade = k => { for (const [m, a] of [[body, .8], [wood, .88], [stone, .55], ...dark.map(m => [m, 1])]) { if (m.material.transparent !== k > 0) { m.material.transparent = k > 0; m.material.needsUpdate = true; } m.material.opacity = 1 - a * k; m.material.depthWrite = k < .02; m.castShadow = k < .5 && !dark.includes(m); m.visible = !(dark.includes(m) && k > .98); } };
   return g;
 }
-define('train', ({ n = S.level.train, rounds = ['front', 'back', 'gone'] }, { root, finish }) => {
+// how many cars, and what the child has to think about: which one comes out first, backwards, which one is missing, after the first and the last have changed places, or which one is third
+const PLAN = { 1: [3, ['front', 'back', 'gone']], 2: [4, ['front', 'back', 'gone']], 3: [4, ['back', 'swap', 'gone']], 4: [5, ['place', 'swap', 'back']], 5: [5, ['place', 'swap', 'swapback']] };
+define('train', ({ stage = S.stage.train, n = PLAN[stage][0], rounds = PLAN[stage][1] }, { root, finish }) => {
   sky.show('town'); sky.focus(0, 0, 22); ambient('meadow', .35);
   const track = [[box(130, .12, .13, .04), '#8f9bb0', [0, .16, .45]], [box(130, .12, .13, .04), '#8f9bb0', [0, .16, -.45]]]; for (let x = -64; x < 65; x += .9) track.push([box(.3, .12, 1.6, .04), '#a87b4c', [x, .06, 0]]); const rails = new THREE.Mesh(melt(track), dull(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 }))); rails.receiveShadow = true; root.add(rails);
-  const row = el(`<ul class="count">${'<li></li>'.repeat(rounds.length)}</ul>`), view = { x: 0, w: 18, s: 0, ask: 0 }; let hl = 6, hill = null, train = null, cars = [], wheels = [], eng = null, driver = null, on = false, idle = 0, line = '', redo = null, v = 0, inside = 0;
+  const row = el(`<ul class="count">${'<li></li>'.repeat(rounds.length)}</ul>`), view = { x: 0, w: 18, s: 0, ask: 0 }; let hl = 6, hill = null, train = null, cars = [], wheels = [], eng = null, driver = null, on = false, idle = 0, line = '', redo = null, v = 0, inside = 0, wrong = 0;
   const cam = () => { const wide = W > H; look(view.x, 2.1, 0, view.w, wide ? 7.4 : 9.5, .3, { s: view.s, t: H * (wide ? .13 : .2), b: H * (wide ? .05 + .25 * view.ask : .05 + .15 * view.ask) }); };
   const go = (to, ms = 1400) => { const a = { ...view }; return tween(ms, k => { for (const i in to) view[i] = a[i] + (to[i] - a[i]) * k; cam(); }); };
   const front = 2.1 * K, rear = i => -(3.9 + i * STEP + 1.5) * K, length = () => front - rear(cars.length - 1), middle = () => -(front + rear(cars.length - 1)) / 2;
@@ -55,9 +57,18 @@ define('train', ({ n = S.level.train, rounds = ['front', 'back', 'gone'] }, { ro
     const seq = side > 0 ? cars : [...cars].reverse(), ids = shuffle(cars.map(g => g.userData.c)), at = i => { const g = cars.indexOf(seq[i]); return side > 0 ? hl + .05 - rear(g) : -hl - .05 - (-(3.9 + g * STEP - 1.5) * K); }, B = askColor(ids); B.lock(); view.ask = 1; cam(); redo = () => guide([{ say: line }, { say: TX.train.guide[3], at: () => [...B.box.children].filter(b => !b.disabled).map(mid) }]);
     if (first) await guide([{ say: TX.train.guide[3], at: () => [...B.box.children].map(mid) }]);
     for (const [i, g] of seq.entries()) {
-      if (i < seq.length - 1) { const q = i ? TX.train.next : side > 0 ? TX.train.first : TX.train.now; B.open(); start(q); say(q); await until(B, g.userData.c, () => { start(line); return line; }, async () => { on = false; await peek(seq.slice(i)); }); on = false; B.lock(); } else { redo = null; B.close(); go({ ask: 0 }, 600); }
+      if (i < seq.length - 1) { const q = i ? TX.train.next : side > 0 ? TX.train.first : TX.train.now; B.open(); start(q); say(q); wrong += await until(B, g.userData.c, () => { start(line); return line; }, async () => { on = false; await peek(seq.slice(i)); }); on = false; B.lock(); } else { redo = null; B.close(); go({ ask: 0 }, 600); }
       sfx.ding(); driver.userData.s.happy = 1; const out = (i + 1) * STEP * K; go({ x: side * (hl + (side > 0 ? 1.4 : -.4) + out / 2), w: Math.max(W > H ? 13 : 10, out + 7) }, 1100); await drive(at(i), 1100); const b = B.find(g.userData.c); b.classList.remove('yes', 'hint'); b.disabled = true; const s = toScreen(g); burst(s.x, s.y, 10); hop(g, .4); if (i === seq.length - 1) await say(TX.name(g.userData.c)); driver.userData.s.happy = 0; await wait(200);
     }
+  }
+  /** The whole train is in the tunnel: which color is the third one? The answer is counted out behind the glass hill. */
+  async function where() {
+    const m = cars.length, l = shuffle([2, 3, 4, m].filter((k, i, a) => k <= m && a.indexOf(k) === i)).slice(0, 2), B = askColor(shuffle(cars.map(g => g.userData.c))); view.ask = 1; cam(); await say(TX.train.count);
+    for (const k of l) {
+      const g = cars[k - 1], show = async () => { const said = say(TX.train.peek); sfx.shimmer(); await tween(500, q => hill.userData.fade(q)); await said; for (let j = 0; j < k; j++) { sfx.note(BY[cars[j].userData.c].i, false, .8); hop(cars[j]); await say(TX.count(j + 1)); } await wait(500); await tween(400, q => hill.userData.fade(1 - q)); hill.userData.fade(0); };
+      start(k === m ? TX.train.place.last : TX.train.place[k]); redo = () => guide([{ say: TX.train.count }, { say: line, at: () => [...B.box.children].map(mid) }]); B.open(); say(line); wrong += await until(B, g.userData.c, () => { start(line); return line; }, async () => { on = false; await show(); }); on = false; B.lock(); driver.userData.s.happy = 1; await show(); driver.userData.s.happy = 0; B.find(g.userData.c).classList.remove('yes', 'hint');
+    }
+    B.close(); redo = null; await go({ ask: 0 }, 500);
   }
   async function play(kind, i) {
     const m = (kind === 'gone' ? n + 1 : n), ids = i7(m); build(ids); const L = length(); hl = L / 2 + .9; if (hill) hill.removeFromParent(); hill = makeHill(hl); root.add(hill); hill.userData.fade(0);
@@ -65,15 +76,17 @@ define('train', ({ n = S.level.train, rounds = ['front', 'back', 'gone'] }, { ro
     if (!i) { on = false; await guide([{ say: TX.train.guide[0] }, { say: TX.train.guide[1], at: () => cars.map(g => toScreen(g.getWorldPosition(new THREE.Vector3()).setY(1.2))) }, { say: TX.train.guide[2] }]); }
     say(TX.train.look); await wait(500); await parade(cars, 640); await wait(900 + 350 * m);
     sfx.whistle(); await wait(500); go({ x: 0, w: hl * 2 + 6, s: 0 }, 3000); await drive(middle(), 3200); inside = 1; await wait(700);
-    if (kind === 'front') { await go({ x: hl + 1.6, w: W > H ? 13 : 10, s: .42 }); sfx.whistle(); inside = 0; await drive(hl + .25 + 1.62 * K, 1500); await outside(1, !i); }
-    if (kind === 'back') { inside = 0; sfx.whistle(); say(TX.train.back); await go({ x: -hl - 1.6, w: W > H ? 13 : 10, s: -.42 }); await wait(500); await outside(-1, !i); }
+    if (kind.startsWith('swap')) { const said = say(TX.train.swap); await wait(500); sfx.seat(); const [a, b] = [cars[0], cars.at(-1)]; [a.position.x, b.position.x] = [b.position.x, a.position.x]; cars[0] = b; cars[cars.length - 1] = a; wait(900).then(() => sfx.seat()); await said; await wait(500); redo = () => guide([{ say: TX.train.swap }, { say: line }]); }
+    if (kind === 'place') { await where(); const Q = length(); go({ x: hl + 1 + Q / 2, w: Q + 6.5, s: .36 }, 2600); inside = 0; sfx.whistle(); await drive(hl + .6 - rear(cars.length - 1), 3000); }
+    if (kind === 'front' || kind === 'swap') { await go({ x: hl + 1.6, w: W > H ? 13 : 10, s: .42 }); sfx.whistle(); inside = 0; await drive(hl + .25 + 1.62 * K, 1500); await outside(1, !i); }
+    if (kind === 'back' || kind === 'swapback') { inside = 0; sfx.whistle(); say(TX.train.back); await go({ x: -hl - 1.6, w: W > H ? 13 : 10, s: -.42 }); await wait(500); await outside(-1, !i); }
     if (kind === 'gone') {
       const k = Math.random() * m | 0, lost = cars[k]; cars.splice(k, 1); lost.visible = false; cars.forEach((g, j) => { g.position.x = -(3.9 + j * STEP); }); const Q = length(); go({ x: hl + 1 + Q / 2, w: Q + 6.5, s: .36 }, 2600); inside = 0; sfx.whistle(); await drive(hl + .6 - rear(cars.length - 1), 2800); await say(TX.train.gone); lost.position.x = 0;
       const c = lost.userData.c, never = pick(IDS.filter(q => !ids.includes(q))), B = askColor(shuffle([c, never, pick(cars).userData.c])); view.ask = 1; cam(); start(TX.train.which); redo = () => guide([{ say: line, at: () => [...B.box.children].map(mid) }]); say(line);
-      await until(B, c, () => { start(line); return line; }, async () => { on = false; const old = { ...view }, p = lost.position.clone(); root.attach(lost); lost.visible = true; lost.position.set(0, 0, 0); lost.scale.setScalar(K); await peek([lost]); lost.visible = false; train.attach(lost); lost.scale.setScalar(1); lost.position.copy(p); Object.assign(view, old); cam(); });
+      wrong += await until(B, c, () => { start(line); return line; }, async () => { on = false; const old = { ...view }, p = lost.position.clone(); root.attach(lost); lost.visible = true; lost.position.set(0, 0, 0); lost.scale.setScalar(K); await peek([lost]); lost.visible = false; train.attach(lost); lost.scale.setScalar(1); lost.position.copy(p); Object.assign(view, old); cam(); });
       on = false; redo = null; B.close(); driver.userData.s.happy = 1; go({ ask: 0 }, 500); const end = -(3.9 + cars.length * STEP); cars.push(lost); lost.visible = true; lost.position.set((-hl - 3 - train.position.x) / K + 3, 0, 0); const a = lost.position.x; sfx.whoosh(); await tween(1500, q => { lost.position.x = a + (end - a) * q; }); sfx.seat(); const s = toScreen(lost); burst(s.x, s.y, 16); hop(lost); await wait(600);
     }
-    sfx.yay(); driver.userData.s.happy = 1; row.children[i].classList.add('on'); cars.forEach((g, j) => wait(j * 90).then(() => hop(g, .5))); if (i === rounds.length - 1) await say(TX.train.end); else await wait(700); sfx.whistle(); if (i === rounds.length - 1) say(TX.train.go); const far = kind === 'back' ? -1 : 1; await drive(train.position.x + far * (L + 24), 3600, k => k * k); if (i === rounds.length - 1) finish();
+    sfx.yay(); driver.userData.s.happy = 1; row.children[i].classList.add('on'); cars.forEach((g, j) => wait(j * 90).then(() => hop(g, .5))); if (i === rounds.length - 1) await say(TX.train.end); else await wait(700); sfx.whistle(); if (i === rounds.length - 1) say(TX.train.go); const far = /back/.test(kind) ? -1 : 1; await drive(train.position.x + far * (L + 24), 3600, k => k * k); if (i === rounds.length - 1) { note('train', wrong); finish(); }
   }
   const i7 = m => colors(m); let last = 0, puff = 0;
   (async () => { hl = 6; await wait(250); for (const [i, k] of rounds.entries()) { await play(k, i); if (!i) helpButton(async () => { const f = redo; if (!f || !on) return; on = false; await f(); on = true; idle = 0; }); } })();

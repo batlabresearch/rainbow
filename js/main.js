@@ -11,10 +11,10 @@ import { openParent, holdButton } from './parent.js';
 import { drawList, drawForm, clear, esc } from './players.js';
 import { hub, inside, toMarket, marketButton, face } from './hub.js';
 import { TX, COLORS } from './data.js';
-import './home.js'; import './fly.js'; import './visit.js'; import './mix.js'; import './stack.js'; import './song.js'; import './train.js'; import './pop.js'; import './blocks.js'; import './find.js'; import './raise.js'; import './bedtime.js';
+import './home.js'; import './fly.js'; import './visit.js'; import './mix.js'; import './stack.js'; import './song.js'; import './train.js'; import './pop.js'; import './blocks.js'; import './beads.js'; import './hide.js'; import './own.js'; import './find.js'; import './raise.js'; import './bedtime.js';
 
 const $ = s => document.querySelector(s), start = $('#start'), homeB = $('#home');
-$('#start h1').innerHTML = [...'Rainbow'].map((c, i) => `<i style="--c:${i === 5 ? '#5a62e0' : COLORS[i].hex}">${c}</i>`).join('') + ' Helper';
+$('#start h1').innerHTML = [...'Rainbow'].map((c, i) => `<i style="--c:${i === 5 ? '#5a62e0' : COLORS[i].hex}">${c}</i>`).join('') + ' World';
 homeB.innerHTML = icon('home'); homeB.onclick = () => { sfx.tap(); home({ quiet: true }); };
 const meB = $('#me'), showMe = () => { meB.hidden = !me; if (me) meB.innerHTML = `<img src="${face(me, PIC[me.pic])}" alt=""><b>${esc(me.name)}</b>`; };
 meB.onclick = () => { sfx.tap(); hush(); if (hub) toMarket(); else who(); }; marketButton(() => { unlock(); sfx.tap(); hush(); });
@@ -26,7 +26,7 @@ async function home(o = {}) {
   const { open } = await go('home', o);
   if (open === 'daily') return daily();
   if (open === 'bedtime') { await go('bedtime'); return home({ quiet: true }); }
-  await go(open); home({ quiet: true });
+  await go(open); home({ quiet: true, painted: open === 'own' });
 }
 
 // the flight -> three games, two colors come back after each -> a color at home -> the rainbow, and the day is over
