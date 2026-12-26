@@ -2,6 +2,7 @@
 import { el, flag, wait } from './world.js';
 import { say, quiet } from './voice.js';
 import { sfx } from './sfx.js';
+import { clearSkip } from './hub.js';
 import { icon } from './icons.js';
 
 const HAND = '<svg viewBox="0 0 100 130"><path d="M38 14a11 11 0 0 1 22 0v42l4-1a9 9 0 0 1 12 5 9 9 0 0 1 13 7c4 1 7 5 7 10 0 28-9 47-36 47-20 0-28-11-36-27L9 74c-4-9 6-16 14-9l15 14Z" fill="#fff" stroke="#27306b" stroke-width="6" stroke-linejoin="round"/><path d="M60 56v16M76 60v14M89 68v10" stroke="#27306b" stroke-width="5" stroke-linecap="round"/></svg>';
@@ -19,8 +20,9 @@ export async function guide(steps) {
   if (flag.guide) return; flag.guide = true; let skip = false;
   const s = el(`<div class="shield"><div class="hand"><div class="carry"></div>${HAND}</div><button class="skip" aria-label="Skip">SKIP${icon('next')}</button></div>`), hand = s.querySelector('.hand'), carry = s.querySelector('.carry');
   s.querySelector('.skip').onclick = () => { skip = true; sfx.yay(); quiet(); };
+  const points = steps.flatMap(st => { try { return (st.at?.() ?? []).filter(Boolean); } catch { return []; } });
   for (const st of steps) {
-    if (skip) break; const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
+    if (skip) break; clearSkip(s.querySelector('.skip'), points); const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
     hand.classList.toggle('on', !!a); carry.innerHTML = st.carry ?? ''; await say(st.say); if (!skip) await wait(a ? 550 : 150); a?.cancel();
   }
   s.remove(); flag.guide = false;
