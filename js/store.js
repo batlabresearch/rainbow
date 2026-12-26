@@ -1,5 +1,6 @@
 // Everything is saved on this device only.
 import { GAMES, IDS, PATTERNS, PLACES, colorOf } from './data.js';
+import { useLang } from './lang.js';
 const BASE = 'rainbow-helper-v1', LIST = 'rainbow-helper-players';
 const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -26,11 +27,11 @@ function older(k, l) {
 const saved = read(LIST);
 export const players = (Array.isArray(saved?.list) ? saved.list : []).filter(p => typeof p?.k === 'string' && typeof p.name === 'string' && typeof p.pic === 'string');
 export let me = players.find(p => p.k === saved.last) ?? players[0] ?? null;
-load(me?.k ?? ' ');
+load(me?.k ?? ' '); useLang('rainbow', me?.k);
 const keep = () => write(LIST, { list: players, last: me?.k ?? '' });
 export const MOST = 7;
 export const peek = p => p === me ? S : { ...fresh(), ...read(BASE + p.k) };       // a look at somebody's things without changing who plays
-export function use(p) { if (p !== me) { me = p; load(p.k); } keep(); }
+export function use(p) { if (p !== me) { me = p; load(p.k); } keep(); useLang('rainbow', p.k); }
 export function add(name, pic) { const p = { k: '.' + Date.now().toString(36), name, pic }; players.push(p); me = null; use(p); save(); return p; }
 export function rename(p, name, pic) { p.name = name; p.pic = pic; keep(); }
 /** Takes an ID away together with everything that was saved for it. */

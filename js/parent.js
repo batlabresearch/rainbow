@@ -6,6 +6,7 @@ import { BY } from './data.js';
 import { esc } from './players.js';
 import { sample } from './voice.js';
 import { unlock } from './sfx.js';
+import { langRows, langTap } from './lang.js';
 import { hub, toMarket, face } from './hub.js';
 const dlg = document.getElementById('parent');
 const seg = (id, list, val) => `<div class="seg" id="${id}" role="group">${list.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === val}">${t}</button>`).join('')}</div>`;
@@ -22,10 +23,11 @@ export function openParent(on) {
     <section><h3>나이별 단계</h3>${seg('p-age', AGES.map((t, i) => [i + 1, t]), all)}<p>나이를 누르면 놀이가 모두 그 단계로 바뀝니다. 놀이마다 따로 고를 수도 있습니다.</p>
     ${Object.entries(ABOUT).map(([k, [name, list]]) => `<div class="game"><div class="row"><span>${name}</span>${seg('s-' + k, list.map((_, i) => [i + 1, `${i + 3}세`]), S.stage[k])}</div><p>${list[S.stage[k] - 1]}</p>${easy(k) ? `<p class="up">최근 세 번을 거의 틀리지 않았습니다. 만 ${S.stage[k] + 3}세 단계로 올려 볼 만합니다.</p>` : ''}${FINE[k] && S.stage[k] === 1 ? `<div class="row fine"><span>${FINE[k][0]}</span>${seg('l-' + k, FINE[k][1].map(n => Array.isArray(n) ? n : [n, n]), S.level[k])}</div>` : ''}</div>`).join('')}</section>
     <section><h3>나만의 무지개</h3><div class="row"><span>${S.own ? `<i class="bow">${S.own.c.map(c => `<u style="background:${BY[c].hex}"></u>`).join('')}</i>홈 화면 하늘에 떠 있습니다` : '아직 없습니다. 홈 화면의 붓 단추로 그립니다'}</span>${S.own ? '<button type="button" id="p-own">지우기</button>' : ''}</div></section>
+    <section><h3>언어</h3>${langRows('색 이름을')}</section>
     <section><h3>음성</h3>${[['en', '영어'], ['ko', '한국어'], ['zh', '중국어']].map(([l, t]) => `<div class="row"><span>${t}</span><button type="button" data-l="${l}">들어 보기</button></div>`).join('')}
     <div class="row"><span>효과음</span>${seg('p-sound', [[true, '켜기'], [false, '끄기']], S.sound)}</div></section>
     <section><h3>오늘 다시 하기</h3><div class="row"><span>잠든 빗방울을 깨워 이어서 놀기</span><button type="button" id="p-wake">${d.asleep ? '깨우기' : '깨어 있습니다'}</button></div><div class="row"><span>오늘의 무지개를 처음부터 다시 찾기</span><button type="button" id="p-reset">다시 하기</button></div></section>
-    <footer>무지개는 해를 등지고 비 오는 쪽을 볼 때 보입니다. 그래서 놀이에서도 해는 머리 위로 넘어가고 비구름은 앞쪽 하늘로 갑니다. 무지개의 일곱 색은 끊어진 띠가 아니라 이어진 빛을 나눠 부르는 이름이고, 남색을 따로 세지 않는 나라도 있습니다. 홈 화면의 프리즘도 실제처럼 빨강을 가장 적게, 보라를 가장 많이 꺾고, 빛이 곧게 지나가면 색이 갈라지지 않습니다. 색이 벌어지는 폭과 무지개의 크기는 잘 보이도록 실제보다 훨씬 크게 했습니다. 물감 섞기는 어린이 물감을 기준으로 했습니다. 빗방울 이야기에서 빛을 섞을 때는 물감과 반대로 밝아집니다. 그림과 3D, 효과음은 이 앱을 위해 직접 만들었습니다. 글꼴: Quicksand, Jua, LXGW WenKai TC, Noto Sans KR (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어, 비상업용)로 만든 합성 음성.</footer></div>`;
+    <footer>무지개는 해를 등지고 비 오는 쪽을 볼 때 보입니다. 그래서 놀이에서도 해는 머리 위로 넘어가고 비구름은 앞쪽 하늘로 갑니다. 무지개의 일곱 색은 끊어진 띠가 아니라 이어진 빛을 나눠 부르는 이름이고, 남색을 따로 세지 않는 나라도 있습니다. 홈 화면의 프리즘도 실제처럼 빨강을 가장 적게, 보라를 가장 많이 꺾고, 빛이 곧게 지나가면 색이 갈라지지 않습니다. 색이 벌어지는 폭과 무지개의 크기는 잘 보이도록 실제보다 훨씬 크게 했습니다. 물감 섞기는 어린이 물감을 기준으로 했습니다. 빗방울 이야기에서 빛을 섞을 때는 물감과 반대로 밝아집니다. 그림과 3D, 효과음은 이 앱을 위해 직접 만들었습니다. 글꼴: Quicksand, Jua, LXGW WenKai TC, ZCOOL KuaiLe, Noto Sans KR (OFL). 3D: three.js (MIT). 음성: Qwen3-TTS (영어·한국어와 중국어 설명, Apache 2.0), Matcha-TTS와 Baker 음성 자료 (중국어 이름, 비상업용)로 만든 합성 음성.</footer></div>`;
   };
   draw(); dlg.showModal();
   dlg.onclick = e => {
@@ -40,6 +42,7 @@ export function openParent(on) {
       else { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '모두 지워집니다. 한 번 더'; return; } remove(p); if (!me) { next = on.list; return dlg.close(); } }
       return again();
     }
+    if (langTap(b)) { const y = dlg.scrollTop; draw(); dlg.scrollTop = y; return; }
     if (b.dataset.l) { unlock(); return sample(b.dataset.l); }
     if (b.id === 'p-own') { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = '지워집니다. 한 번 더'; return; } S.own = null; return again(); }
     if (b.id === 'p-reset') { S.day = null; day(); save(); b.textContent = '처음으로 돌렸습니다'; return; }
