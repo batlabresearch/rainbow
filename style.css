@@ -39,12 +39,10 @@ svg,img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-dr
 #play{width:clamp(120px,24vmin,190px);aspect-ratio:1;border-radius:50%;padding:clamp(28px,5.4vmin,42px);background:var(--sun);box-shadow:0 10px 0 var(--sundeep);display:none}#play:active{transform:translateY(8px);box-shadow:0 2px 0 var(--sundeep)}
 .ready.new #play{display:block;animation:beat 1.8s infinite ease-in-out}.ready .load{display:none}
 .load{width:240px;height:16px;border-radius:9px;background:rgba(39,48,107,.35);overflow:hidden}.load i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px}
-#gear{position:fixed;right:22px;bottom:18px;width:52px;height:52px;padding:11px;border-radius:50%;background:rgba(255,255,255,.62);z-index:7;display:none}#gear.held{background:var(--sun);transform:scale(1.35);transition:transform 1.5s,background .3s}
+#gear{position:fixed;right:22px;bottom:18px;width:52px;height:52px;padding:11px;border-radius:50%;background:rgba(255,255,255,.62);z-index:7;display:none}
 body:has(#start:not([hidden])) #gear,body:is([data-scene=home],[data-scene=bedtime]) #gear{display:block}
 body:has(#start.new:not([hidden])) #gear,body:has(#start:not(.ready)) #gear{display:none}
 /* a ring fills while the gear is held; let go too early and it says what to do */
-#gear::before{content:'';position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--ink) var(--held),transparent 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));opacity:0}#gear.held::before{opacity:1;animation:hold 1.5s linear forwards}
-@property --held{syntax:'<percentage>';inherits:false;initial-value:0%}@keyframes hold{from{--held:0%}to{--held:100%}}
 #hint{position:fixed;right:22px;bottom:92px;z-index:8;padding:12px 18px;border-radius:18px;background:var(--white);color:var(--ink);box-shadow:0 5px 0 var(--edge);font:700 18px/1.35 Ui,system-ui,'Noto Sans KR','Malgun Gothic',sans-serif;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none}#hint.on{opacity:1;transform:none}
 
 /* home */
@@ -61,7 +59,7 @@ body[data-scene=home]:has(#start[hidden]) #me{display:flex}
 .shield{position:fixed;inset:0;pointer-events:auto;z-index:2;touch-action:none}
 .hand{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;pointer-events:none;transform-origin:0 0}.hand.on{opacity:1}.hand>svg{position:absolute;width:clamp(84px,15vmin,124px);height:auto;left:0;top:0;transform:translate(-49%,-4%) rotate(-14deg);transform-origin:49% 4%;filter:drop-shadow(0 6px 0 rgba(39,48,107,.3))}
 .carry{position:absolute;width:clamp(90px,16vmin,140px);transform:translate(-50%,-50%)}
-.skip{position:absolute;right:26px;bottom:26px;width:calc(var(--u)*1.25);height:calc(var(--u)*1.25);border-radius:50%;padding:calc(var(--u)*.3);background:var(--sun);box-shadow:0 8px 0 var(--sundeep);animation:beat 1.8s infinite}
+
 
 /* answers and choices */
 .nope{animation:nope .45s!important}@keyframes nope{20%,60%{translate:-9px}40%,80%{translate:9px}}
@@ -103,7 +101,7 @@ body:has(.dusk.on) #gear:not(.held){opacity:.35;transition:opacity 12s}body:has(
 .ids{display:grid;gap:8px;margin-bottom:12px}.id{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:0 12px;padding:8px 10px;border-radius:14px;background:#f4f7fd}.id.on{background:#fff3cf}.id img{grid-row:1/3;width:44px;height:48px;object-fit:contain}.id b{font-family:UiName,Ui,sans-serif!important;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.id small{grid-column:2;color:#5a638c;font-size:14px}.id span{grid-column:3;grid-row:1/3;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}.id em{font-style:normal;font-weight:700;color:#7a5200}.sheet .id button{background:#fff;padding:0 14px}.sheet .id .sure{background:#c0341a;color:#fff}
 
 /* pressing: every button answers at once, and the area that can be pressed is a little larger than the picture */
-button.down{filter:brightness(.9)}.skip.down{animation:none;transform:translateY(5px);box-shadow:0 2px 0 var(--sundeep)}
+button.down{filter:brightness(.9)}
 .dock button{position:relative}.dock button::after,.round::after,.skip::after,#gear::after{content:"";position:absolute;inset:-6px;border-radius:inherit}.round::after,.skip::after{inset:-12px}
 #parent button,.join button{touch-action:pan-y}
 
@@ -114,3 +112,18 @@ button.down{filter:brightness(.9)}.skip.down{animation:none;transform:translateY
 @media(prefers-reduced-motion:reduce){.call,.swatch,.dock button{animation:none}}
 .ringat{position:fixed;width:26vmin;aspect-ratio:1;margin:-13vmin;border-radius:50%;border:7px dashed rgba(255,255,255,.9);background:rgba(255,255,255,.22);pointer-events:none}
 .wanted{position:fixed;right:24px;top:calc(var(--u)*.9 + 24px);width:calc(var(--u)*1.35);height:calc(var(--u)*1.5);padding:8px;border-radius:30%;background:var(--white);box-shadow:0 6px 0 var(--edge)}.wanted img{object-fit:contain}
+
+/* The same in all Helper apps: the settings button with its ring, SKIP, and the way back to the market. */
+#gear{right:22px;width:56px;height:56px;padding:11px;background:rgba(255,241,214,.72);transform-origin:100% 100%;transition:transform .22s,background .22s}
+#gear.gauge{background:#ffc62e;transform:scale(1.5);transition:transform .13s,background .08s}
+#gear::before,.hold::before{content:'';position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(#ffc62e var(--fill,0%),rgba(16,24,48,.6) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px));opacity:0;pointer-events:none}
+#gear.gauge::before,.hold.gauge::before{opacity:1}
+#hint{margin-bottom:28px}body:has(.shield) #gear{visibility:hidden}
+.skip{position:absolute;right:26px;bottom:26px;height:calc(var(--u)*1.12);border-radius:99px;padding:0 calc(var(--u)*.36) 0 calc(var(--u)*.48);display:flex;align-items:center;gap:calc(var(--u)*.14);font-size:calc(var(--u)*.52);line-height:1;letter-spacing:.04em;color:#fff1d6;background:#ff5b37;box-shadow:0 8px 0 #c93b1c;animation:beat 1.8s infinite}
+.skip svg{width:calc(var(--u)*.56);height:calc(var(--u)*.56);flex:none}
+.skip:active,.skip.down{animation:none;transform:translateY(6px);box-shadow:0 2px 0 #c93b1c}
+body[data-scene=home] .skip{bottom:calc(var(--u) + 46px)}@media(orientation:portrait){body[data-scene=home] .skip{bottom:calc(max(var(--u),12.4vw) + 46px)}}
+@media(prefers-reduced-motion:reduce){.skip{animation:none}}
+#market{left:auto;right:20px;top:18px;padding:calc(var(--u)*.1);display:none;z-index:7}body:has(#start:not([hidden])) #market{display:block}
+body[data-scene=home]:has(#start[hidden]) #market{display:block;top:var(--market);z-index:3}body:has(.shield) #market,body:has(dialog[open]) #market{visibility:hidden}
+:root{--market:calc(var(--u)*.8 + 34px)}

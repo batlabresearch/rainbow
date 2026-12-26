@@ -17,7 +17,7 @@ function move(hand, how, pts) {
 /** steps: {say, how: 'tap' | 'drag' | 'rub', at: () => [points], carry: html} */
 export async function guide(steps) {
   if (flag.guide) return; flag.guide = true; let skip = false;
-  const s = el(`<div class="shield"><div class="hand"><div class="carry"></div>${HAND}</div><button class="skip" aria-label="Start now">${icon('play')}</button></div>`), hand = s.querySelector('.hand'), carry = s.querySelector('.carry');
+  const s = el(`<div class="shield"><div class="hand"><div class="carry"></div>${HAND}</div><button class="skip" aria-label="Skip">SKIP${icon('next')}</button></div>`), hand = s.querySelector('.hand'), carry = s.querySelector('.carry');
   s.querySelector('.skip').onclick = () => { skip = true; sfx.yay(); quiet(); };
   for (const st of steps) {
     if (skip) break; const pts = st.at?.().filter(Boolean) ?? [], a = pts.length ? move(hand, st.how ?? 'tap', pts) : null;
